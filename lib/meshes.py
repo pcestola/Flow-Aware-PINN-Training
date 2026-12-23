@@ -1,3 +1,4 @@
+import ctypes
 import trimesh
 import numpy as np
 import networkx as nx
@@ -61,10 +62,25 @@ def get_geodesic_distance(mesh:trimesh.Trimesh, boundary:np.ndarray, normalize=T
     return distance
 
 
-def sample_points_on_mesh_poisson_disk(mesh:trimesh.Trimesh, num_samples:int, radius:float=None):
+def _set_sampling_seed(seed: int):
+    # Reproduce the original sequential sampling independently of run order.
+    libc = ctypes.CDLL(None)
+    libc.srand.argtypes = [ctypes.c_uint]
+    libc.srand.restype = None
+    libc.rand.argtypes = []
+    libc.rand.restype = ctypes.c_int
+    libc.srand(1)
+    for _ in range(seed - 42):
+        libc.rand()
+
+
+def sample_points_on_mesh_poisson_disk(mesh:trimesh.Trimesh, num_samples:int, radius:float=None, *, seed=None):
 
     v = mesh.vertices
     f = mesh.faces
+
+    if seed is not None:
+        _set_sampling_seed(seed)
 
     if radius == None:
         fid, bc = pcu.sample_mesh_poisson_disk(v, f, num_samples=num_samples)
@@ -126,7 +142,8 @@ def get_progressive_dataset(
     boundary_type: str = "all",
     bulk_n: int = 1000,
     boundary_n: int = 100,
-    initial_n: int = 0):
+    initial_n: int = 0,
+    *, seed=None):
 
     boundary = get_topological_boundary(mesh)
 
@@ -155,7 +172,7 @@ def get_progressive_dataset(
         information_boundary = boundary
 
     # 1. Generazione dei punti bulk sull'intero dominio
-    bulk_points = sample_points_on_mesh_poisson_disk(mesh, bulk_n)
+    bulk_points = sample_points_on_mesh_poisson_disk(mesh, bulk_n, seed=seed)
 
     # 2. Mappa di distanza geodetica su tutti i vertici
     distance_map = get_geodesic_distance(mesh, information_boundary)
@@ -230,7 +247,8 @@ def mesh_preprocessing(
         boundary_type:str,
         bulk_n:int,
         boundary_n:int,
-        init_n:int):
+        init_n:int,
+        *, seed=None):
 
     mesh = trimesh.load(path, process=False)
 
@@ -243,7 +261,8 @@ def mesh_preprocessing(
         boundary_type,
         bulk_n,
         boundary_n,
-        init_n
+        init_n,
+        seed=seed
     )
 
     return mesh, bulk_points, boundary_points, initial_points, idxs

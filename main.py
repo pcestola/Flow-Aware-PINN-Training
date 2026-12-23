@@ -91,7 +91,7 @@ def setup_experiment(cfg, args, run_id, seed):
 
     return device, run_dir
 
-def prepare_data(cfg, args, device):
+def prepare_data(cfg, args, device, seed):
     mesh, bulk_points, boundary_points, initial_points, indices = mesh_preprocessing(
         path            = os.path.join(args.path,'mesh.obj'),
         epochs          = cfg["training"]["epochs"],
@@ -101,7 +101,8 @@ def prepare_data(cfg, args, device):
         boundary_type   = cfg["decomposition"]["information_boundary"],
         bulk_n          = cfg["mesh"]["bulk_points"],
         boundary_n      = cfg["mesh"]["boundary_points"],
-        init_n          = cfg["mesh"]["initial_points"]
+        init_n          = cfg["mesh"]["initial_points"],
+        seed            = seed
     )
 
     equation = get_equation(cfg["equation"])
@@ -195,7 +196,7 @@ def main():
         device, run_dir = setup_experiment(cfg, args, run_id, seed)
 
         # Data Preparation
-        mesh, bulk_data, boundary_data, initial_data, data_min, data_max, indices, equation = prepare_data(cfg, args, device)
+        mesh, bulk_data, boundary_data, initial_data, data_min, data_max, indices, equation = prepare_data(cfg, args, device, seed)
 
         # Costruzione modello
         network = build_network(cfg, data_min, data_max)
