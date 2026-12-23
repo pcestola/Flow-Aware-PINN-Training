@@ -89,7 +89,7 @@ def sample_points_on_mesh_poisson_disk(mesh:trimesh.Trimesh, num_samples:int, ra
         fid, bc = pcu.sample_mesh_poisson_disk(v, f, num_samples=-1, radius=radius)
         rand_positions = pcu.interpolate_barycentric_coords(f, fid, bc, v)
 
-    return rand_positions[:,:2]
+    return rand_positions[:,:2], fid.reshape(-1)
 
 def sample_points_on_boundary(mesh: trimesh.Trimesh, boundary: np.ndarray, n: int) -> np.ndarray:
     # Estrai i vertici 2D
@@ -172,7 +172,7 @@ def get_progressive_dataset(
         information_boundary = boundary
 
     # 1. Generazione dei punti bulk sull'intero dominio
-    bulk_points = sample_points_on_mesh_poisson_disk(mesh, bulk_n, seed=seed)
+    bulk_points, faces_id = sample_points_on_mesh_poisson_disk(mesh, bulk_n, seed=seed)
 
     # 2. Mappa di distanza geodetica su tutti i vertici
     distance_map = get_geodesic_distance(mesh, information_boundary)
@@ -183,8 +183,6 @@ def get_progressive_dataset(
     bins = np.linspace(0, 1, layers + 1)
     faces_class = np.clip(np.digitize(distance_map, bins), 0, layers)
 
-    points_3d = np.concatenate((bulk_points, np.zeros((bulk_points.shape[0],1))),axis=1)
-    _, _, faces_id = mesh.nearest.on_surface(points_3d)
     points_class = faces_class[faces_id]
 
     # Ordina i punti in base alla classe
