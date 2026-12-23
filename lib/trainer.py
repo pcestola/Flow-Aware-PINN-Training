@@ -1,5 +1,6 @@
 import torch
 import logging
+from time import perf_counter
 import numpy as np
 import torch.profiler
 from tqdm import tqdm
@@ -82,6 +83,10 @@ class Trainer():
         lr_end: float,
         profiling: bool = False,
         reverse: bool = False):
+
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+        start = perf_counter()
 
         if divide_mode == 'linear':
             decomposition_epochs = self.divide_epochs_linear(epochs, layers)
@@ -186,3 +191,7 @@ class Trainer():
                     )
 
                 epoch_global += 1
+
+        if self.device.type == "cuda":
+            torch.cuda.synchronize(self.device)
+        self.logger.info("training_s %.9f", perf_counter() - start)

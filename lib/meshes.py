@@ -1,4 +1,6 @@
 import ctypes
+import logging
+from time import perf_counter
 import trimesh
 import numpy as np
 import networkx as nx
@@ -175,6 +177,7 @@ def get_progressive_dataset(
     bulk_points, faces_id = sample_points_on_mesh_poisson_disk(mesh, bulk_n, seed=seed)
 
     # 2. Mappa di distanza geodetica su tutti i vertici
+    start = perf_counter()
     distance_map = get_geodesic_distance(mesh, information_boundary)
 
     # Allo stato attuale la divisione è uniforme nella distanza
@@ -201,6 +204,8 @@ def get_progressive_dataset(
         idxs += [idxs[-1]] * (layers - len(idxs))
     elif len(idxs) > layers:
         idxs = idxs[:layers]
+
+    logging.getLogger(__name__).info("preprocessing_s %.9f", perf_counter() - start)
 
     # Campionamento dei punti di bordo
     boundary_points = sample_points_on_boundary(mesh, spatial_boundary, boundary_n)
