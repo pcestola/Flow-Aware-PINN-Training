@@ -1,0 +1,6 @@
+* text=auto eol=lf
+lib/** -text
+*.py -text
+data/** -text
+*.pt binary
+results/** -text

@@ -1,0 +1,11 @@
+# Flow-Aware PINN Training
+
+Train a physics-informed neural network with progressive domain activation or evaluate a pretrained model.
+
+```bash
+python main.py --path data/Burgers_1d --layers 32 --output runs
+```
+
+```bash
+python test.py --path data/Burgers_1d --weights results/burgers_1d/n32/seed_42/model.pt
+```

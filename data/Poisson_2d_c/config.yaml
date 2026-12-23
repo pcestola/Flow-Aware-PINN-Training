@@ -1,0 +1,37 @@
+name: poisson_2d
+
+equation: "poisson"
+
+model:
+  type: "simple"
+  dims: [2, 32, 32, 32, 1]
+
+decomposition:
+  subdomains: 1
+  time_axis: null
+  directed_axis: null
+  information_boundary: "spatial"   # all | initial | spatial | directed
+  epochs_scheduling: "exponential"  # linear | exponential | proportional
+  epochs_extra: 4000
+
+mesh:
+  bulk_points: 1500
+  boundary_points: 500
+  initial_points: 0
+
+training:
+  epochs: 6000
+  scheduler:
+    lr_start: 1.0e-2  # 1.0e-1 per SGD
+    lr_end: 1.0e-4
+  weights:
+    bulk: 1.0
+    boundary: 1.0
+    initial: 1.0
+
+logging:
+  enabled: true
+  level: "INFO"
+
+draw:
+  enabled: false

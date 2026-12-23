@@ -1,0 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cu118
+torch==2.2.2+cu118
+matplotlib==3.9.4
+networkx==3.2.1
+numpy==1.26.4
+point-cloud-utils==0.34.0
+pyyaml==6.0.2
+rtree==1.4.0
+scipy==1.13.1
+tqdm==4.67.1
+trimesh==4.6.10

@@ -1,0 +1,36 @@
+name: lid_driven_cavity_flow
+equation: navier_stokes_1
+model:
+  type: simple
+  dims:
+  - 2
+  - 32
+  - 32
+  - 32
+  - 3
+decomposition:
+  subdomains: 16
+  time_axis: null
+  directed_axis: null
+  information_boundary: spatial
+  epochs_scheduling: exponential
+  epochs_extra: 2000
+mesh:
+  bulk_points: 1500
+  boundary_points: 500
+  initial_points: 0
+training:
+  epochs: 8000
+  scheduler:
+    lr_start: 0.01
+    lr_end: 0.0001
+  weights:
+    bulk: 1.0
+    boundary: 1.0
+    initial: 1.0
+logging:
+  enabled: true
+  level: INFO
+draw:
+  enabled: false
+seed: 44

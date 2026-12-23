@@ -1,0 +1,37 @@
+name: eikonal
+equation: eikonal
+model:
+  type: simple
+  dims:
+  - 2
+  - 32
+  - 32
+  - 32
+  - 1
+decomposition:
+  subdomains: 32
+  time_axis: null
+  directed_axis: null
+  information_boundary: spatial
+  epochs_scheduling: exponential
+  epochs_extra: 1000
+mesh:
+  bulk_points: 2000
+  boundary_points: 750
+  initial_points: 0
+training:
+  epochs: 20000
+  scheduler:
+    lr_start: 0.01
+    lr_end: 1.0e-06
+  weights:
+    bulk: 1.0
+    boundary: 1.0
+    initial: 1.0
+logging:
+  enabled: true
+  level: INFO
+  log_interval: 50
+draw:
+  enabled: true
+seed: 47
