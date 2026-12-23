@@ -32,8 +32,12 @@ def parse_args():
     parser.add_argument("--layers", type=int, default=1, help="Number of decomposition layers to use")
     parser.add_argument("--repeat", type=int, default=1, help="Number of training runs with different seeds")
     parser.add_argument("--device", type=int, default=0, help="CUDA device index")
-    parser.add_argument("--output", default="results", help="Root directory for training outputs")
-    return parser.parse_args()
+    parser.add_argument("--reversed", action="store_true", help="Activate occupied layers from farthest to nearest")
+    parser.add_argument("--output", help="Output root (default: results or results_reversed)")
+    args = parser.parse_args()
+    if args.output is None:
+        args.output = "results_reversed" if args.reversed else "results"
+    return args
 
 def load_config(path):
     with open(path, 'r') as f:
@@ -163,7 +167,8 @@ def run_train(cfg, trainer, pinn, device, bulk_data, boundary_data, initial_data
         extra_epochs    = int(cfg["decomposition"]["epochs_extra"]),
         lr_start        = float(cfg["training"]["scheduler"]["lr_start"]),
         lr_end          = float(cfg["training"]["scheduler"]["lr_end"]),
-        profiling       = True
+        profiling       = True,
+        reverse         = cfg["decomposition"].get("reversed", False)
     )
 
     if cfg["draw"]["enabled"]:
@@ -187,6 +192,8 @@ def main():
     cfg = load_config(config_path)
     if args.layers > 0:
         cfg["decomposition"]["subdomains"] = args.layers
+    if args.reversed:
+        cfg["decomposition"]["reversed"] = True
 
     for run_id in range(args.repeat):
         seed = 42 + run_id

@@ -6,6 +6,14 @@ Train a physics-informed neural network with progressive domain activation or ev
 python main.py --path data/Burgers_1d --layers 32 --output runs
 ```
 
+Use `--reversed` to activate occupied layers from farthest to nearest with
+the same stage durations. Both directions repeat the full dataset at the
+end if any layers are empty. Reversed runs default to `results_reversed/`.
+
+```bash
+python main.py --path data/Burgers_1d --layers 32 --repeat 10 --reversed
+```
+
 ```bash
 python test.py --path data/Burgers_1d --weights results/burgers_1d/n32/seed_42/model.pt
 ```

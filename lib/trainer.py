@@ -8,6 +8,18 @@ from typing import Tuple
 from torch.optim.lr_scheduler import LinearLR
 
 
+def activation_slices(indices, reverse=False):
+    """Select prefixes or suffixes of the same points sorted by layer."""
+    if not reverse:
+        return [slice(None, end) for end in indices]
+
+    # Repeated final endpoints pad the schedule, not the occupied layers.
+    total = indices[-1]
+    starts = [end for end in reversed(indices) if end < total]
+    starts.extend([0] * (len(indices) - len(starts)))
+    return [slice(start, None) for start in starts]
+
+
 # TRAINER
 class Trainer():
     def __init__(self, pinn, device=None):
@@ -68,7 +80,8 @@ class Trainer():
         extra_epochs: int,
         lr_start: float,
         lr_end: float,
-        profiling: bool = False):
+        profiling: bool = False,
+        reverse: bool = False):
 
         if divide_mode == 'linear':
             decomposition_epochs = self.divide_epochs_linear(epochs, layers)
@@ -88,11 +101,8 @@ class Trainer():
         flops_per_step = None
         epoch_global = 0
 
-        for layer in range(layers):
-            try:
-                bulk_data_temp = tuple(x[:indices[layer]] for x in bulk_data)
-            except Exception as e:
-                raise RuntimeError from e
+        for layer, active in enumerate(activation_slices(indices, reverse)):
+            bulk_data_temp = tuple(x[active] for x in bulk_data)
 
             epoch_start = decomposition_epochs[layer]
             epoch_end = decomposition_epochs[layer + 1]
