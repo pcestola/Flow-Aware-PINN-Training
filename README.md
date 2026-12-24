@@ -1,11 +1,11 @@
 # Flow-Aware PINN Training
 
-Train a physics-informed neural network with progressive domain activation or evaluate a pretrained model.
-
 <p align="center">
   <img src="assets/wave.gif" alt="Progressive domain activation for the wave equation" width="62%">&nbsp;
   <img src="assets/laplace.gif" alt="Progressive domain activation for Laplace's equation" width="32.4%">
 </p>
+
+Train a physics-informed neural network with progressive domain activation or evaluate a pretrained model.
 
 ```bash
 python main.py --path data/Burgers_1d --layers 32 --output runs
