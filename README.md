@@ -1,8 +1,9 @@
 # Flow-Aware PINN Training
 
 <p align="center">
-  <img src="assets/wave.gif" alt="Progressive domain activation for the wave equation" width="62%">&nbsp;
-  <img src="assets/laplace.gif" alt="Progressive domain activation for Laplace's equation" width="32.4%">
+  <img src="assets/wave.gif" alt="Progressive domain activation for the wave equation" width="50%" align="middle">
+  &emsp;&emsp;&emsp;&ensp;
+  <img src="assets/laplace.gif" alt="Progressive domain activation for Laplace's equation" width="30%" align="middle">
 </p>
 
 Train a physics-informed neural network with progressive domain activation or evaluate a pretrained model.
