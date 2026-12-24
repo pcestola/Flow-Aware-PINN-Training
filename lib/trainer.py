@@ -93,7 +93,7 @@ class Trainer():
         elif divide_mode == 'exponential':
             decomposition_epochs = self.divide_epochs_exponential_growth(epochs, layers)
         elif divide_mode == 'proportional':
-            decomposition_epochs = self.divide_epochs_proportional(epochs, indices, minimo=100)
+            decomposition_epochs = self.divide_epochs_proportional(epochs, indices, minimo=1)
         decomposition_epochs[-1] += extra_epochs
 
         optimizer = torch.optim.Adam(self.pinn.parameters(), lr=lr_start)
