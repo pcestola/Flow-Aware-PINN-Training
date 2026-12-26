@@ -11,8 +11,7 @@ from lib.models import SimpleNN
 from lib.pinn import PINN
 
 
-def load_model(directory, weights, device):
-    dims = yaml.safe_load((directory / "config.yaml").read_text())["model"]["dims"]
+def load_model(dims, weights, device):
     model = PINN(SimpleNN(dims, np.zeros(2), np.ones(2)), None)
     state = torch.load(weights, map_location="cpu", weights_only=True)
     model.load_state_dict(state, strict=True)
@@ -35,24 +34,56 @@ def load_data(directory, device):
                  for x in (data[:, 0:1], data[:, 1:2], data[:, 2:]))
 
 
+def checkpoints(directory):
+    models = {}
+    for path in directory.glob("seed_*.pt"):
+        seed = path.stem[5:]
+        if not seed.isdecimal() or str(int(seed)) != seed:
+            raise ValueError(f"Expected seed_<integer>.pt, got {path.name}")
+        models[int(seed)] = path
+    if not models:
+        raise FileNotFoundError(f"No seed_*.pt checkpoints in {directory}")
+    return sorted(models.items())
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Evaluate one PINN checkpoint")
-    parser.add_argument("--path", type=Path, required=True)
-    parser.add_argument("--weights", type=Path, required=True)
-    parser.add_argument("--device", type=int, default=0)
+    parser = argparse.ArgumentParser(description="Evaluate all checkpoints in a PINN experiment")
+    parser.add_argument("--data", type=Path, required=True, help="Directory containing solution.txt")
+    parser.add_argument("--experiment", type=Path, required=True, help="Directory containing config.yaml and seed_*.pt")
+    parser.add_argument("--device", type=int, default=0, help="CUDA device index")
     args = parser.parse_args()
     device = f"cuda:{args.device}" if torch.cuda.is_available() else "cpu"
     if device == "cpu":
         torch.set_num_threads(1)
 
-    data = load_data(args.path, device)
-    model = load_model(args.path, args.weights, device)
-    mae, mse, mxe, l1re, l2re = scores(model, *data)
-    with args.weights.with_name("metrics.csv").open("w", newline="") as stream:
+    config = yaml.safe_load((args.experiment / "config.yaml").read_text())
+    reference = args.data / "config.yaml"
+    if reference.is_file():
+        problem = yaml.safe_load(reference.read_text())
+        if any(config[key] != problem[key] for key in ("name", "equation")):
+            parser.error("The reference data and experiment describe different problems.")
+
+    dims = config["model"]["dims"]
+    data = load_data(args.data, device)
+    if data[2].shape[1] != dims[-1]:
+        parser.error("The number of reference fields does not match the model output.")
+
+    rows = []
+    for seed, weights in checkpoints(args.experiment):
+        model = load_model(dims, weights, device)
+        rows.append([seed, *scores(model, *data)])
+
+    header = ["seed", "MAE", "MSE", "MXE", "L1Re", "L2Re"]
+    with (args.experiment / "metrics.csv").open("w", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["MAE", "MSE", "MXE", "L1Re", "L2Re"])
-        writer.writerow([mae, mse, mxe, l1re, l2re])
-    print(f"MAE {mae}  MSE {mse}  MXE {mxe}  L1Re {l1re}  L2Re {l2re}")
+        writer.writerow(header)
+        writer.writerows(rows)
+
+    print(*header, sep="\t")
+    for row in rows:
+        print(*row, sep="\t")
+    means = [math.fsum(column) / len(rows) for column in zip(*(row[1:] for row in rows))]
+    print("mean", *means, sep="\t")
 
 
 if __name__ == "__main__":
